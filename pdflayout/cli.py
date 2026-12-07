@@ -15,6 +15,7 @@ import traceback
 
 import pymupdf
 
+from . import __version__
 from .options import LayoutOptions, TextItem
 from .convert import (
     process_pdf,
@@ -307,6 +308,7 @@ def run_convert(args) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="pdflayout", description="PDF 页面尺寸智能调整与排版工具")
+    parser.add_argument("--version", action="store_true", help="显示版本号")
     parser.add_argument("--selftest", action="store_true", help="运行自检")
     parser.add_argument("--convert", action="store_true", help="命令行单文件转换")
     parser.add_argument("--input", help="输入 PDF（--convert 用）")
@@ -330,6 +332,16 @@ def main(argv=None) -> int:
 
     args = parser.parse_args(argv)
 
+    if args.version:
+        print(f"pdflayout {__version__}")
+        if getattr(sys, "frozen", False):
+            try:
+                from PySide6.QtWidgets import QApplication, QMessageBox
+                app = QApplication.instance() or QApplication(sys.argv)
+                QMessageBox.information(None, "PdfLayoutTool", f"版本 {__version__}")
+            except Exception:
+                pass
+        return 0
     if args.selftest:
         return run_selftest()
     if args.convert:

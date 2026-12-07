@@ -1,5 +1,6 @@
 """截取打包后 exe 的完整窗口（含标题栏），用于验证角标图标。"""
 import os
+import sys
 import time
 import ctypes
 import subprocess
@@ -19,8 +20,11 @@ import win32con
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from pdflayout import APP_TITLE, __version__
+
 EXE = os.path.join(ROOT, "dist", "PdfLayoutTool.exe")
-TITLE = "PDF 页面尺寸智能调整与排版工具"
+TITLE = f"{APP_TITLE} {__version__}"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exe_window.png")
 
 

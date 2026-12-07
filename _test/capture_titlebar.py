@@ -1,5 +1,6 @@
 """把 exe 窗口置顶后截图标题栏区域，验证左上角图标。"""
 import os
+import sys
 import time
 import ctypes
 import subprocess
@@ -17,8 +18,11 @@ import win32con
 from PIL import ImageGrab
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from pdflayout import APP_TITLE, __version__
+
 EXE = os.path.join(ROOT, "dist", "PdfLayoutTool.exe")
-TITLE = "PDF 页面尺寸智能调整与排版工具"
+TITLE = f"{APP_TITLE} {__version__}"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "titlebar.png")
 
 

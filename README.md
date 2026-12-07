@@ -1,5 +1,7 @@
 # PdfLayoutTool · PDF 页面尺寸智能调整与排版工具
 
+当前版本：1.0.1
+
 一款适用于 Windows 10/11 的 PDF 页面尺寸智能调整与排版工具。在**保持原始内容比例、不拉伸、不变形**的前提下，将 PDF 页面等比例缩放并居中适配到自定义画布，支持自定义文字叠加、批量/多页处理、实时预览、高清无损导出，并可打包为无需安装开发环境即可直接运行的独立 `.exe`。
 
 界面采用极简苹果风设计：毛玻璃卡片分组、柔和留白、圆角、苹果蓝强调色。
@@ -31,6 +33,9 @@
 ```bash
 # 单文件转换（默认自动裁掉空白；加 --no-auto-crop 则按整页缩放）
 PdfLayoutTool.exe --convert --input in.pdf --output out.pdf --canvas-w 50 --canvas-h 30 --margin 1
+
+# 查看版本
+PdfLayoutTool.exe --version
 
 # 运行自检（验证核心逻辑）
 PdfLayoutTool.exe --selftest

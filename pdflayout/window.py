@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QProgressDialog, QGroupBox, QFormLayout, QFrame, QApplication, QCheckBox,
 )
 
+from . import APP_TITLE, __version__
 from .options import (
     LayoutOptions, TextItem, CANVAS_PRESETS, H_ALIGN_OPTIONS,
     V_ALIGN_OPTIONS, BUILTIN_FONTS, FONT_SIZE_PRESETS,
@@ -314,7 +315,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("PDF 页面尺寸智能调整与排版工具")
+        self.setWindowTitle(f"{APP_TITLE} {__version__}")
         self.resize(1320, 900)
         ico = _app_icon()
         if not ico.isNull():

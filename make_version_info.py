@@ -8,7 +8,7 @@ from PyInstaller.utils.win32.versioninfo import (
 here = os.path.dirname(os.path.abspath(__file__))
 
 info = VSVersionInfo(
-    ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
+    ffi=FixedFileInfo(filevers=(1, 0, 1, 0), prodvers=(1, 0, 1, 0)),
     kids=[
         StringFileInfo(
             kids=[
@@ -17,12 +17,12 @@ info = VSVersionInfo(
                     kids=[
                         StringStruct("CompanyName", ""),
                         StringStruct("FileDescription", "PDF 页面尺寸智能调整与排版工具"),
-                        StringStruct("FileVersion", "1.0.0.0"),
+                        StringStruct("FileVersion", "1.0.1.0"),
                         StringStruct("InternalName", "PdfLayoutTool"),
                         StringStruct("LegalCopyright", ""),
                         StringStruct("OriginalFilename", "PdfLayoutTool.exe"),
                         StringStruct("ProductName", "PdfLayoutTool"),
-                        StringStruct("ProductVersion", "1.0.0.0"),
+                        StringStruct("ProductVersion", "1.0.1.0"),
                     ],
                 )
             ]
