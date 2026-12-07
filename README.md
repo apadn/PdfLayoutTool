@@ -8,6 +8,7 @@
 
 - **自定义画布尺寸**：支持任意宽×高（如 60×40mm、50×30mm），内置 A4/A5/名片/标签等预设，也可自定义。
 - **等比缩放、不变形**：自动取宽高缩放比的较小值，内容完整等比缩放并居中，绝不拉伸变形。
+- **自动裁掉空白（内容自适应）**：先把页面中的实际内容裁出来，再等比适配画布并居中。适合内容位于大页面一角的标签类文件（默认开启，可关闭）。
 - **文字叠加**：在指定位置添加自定义文字（默认"MADE IN CHINA"，Helvetica 9pt，也支持中文如"中国制造"），可调整字体（内置中英文字体或自定义 TTF/OTF）、字号、字间距、行间距、颜色、位置。
 - **自定义边距 / 对齐 / 旋转**：边距控制留白，水平/垂直对齐（左中右 / 上中下），内容可 0/90/180/270° 旋转。
 - **批量处理 / 多页处理**：单个文件处理全部页，或批量添加多个 PDF 统一处理，支持指定页范围。
@@ -28,8 +29,8 @@
 ### 命令行
 
 ```bash
-# 单文件转换
-PdfLayoutTool.exe --convert --input in.pdf --output out.pdf --canvas-w 60 --canvas-h 40 --text "MADE IN CHINA" --text-x 5 --text-y 5
+# 单文件转换（默认自动裁掉空白；加 --no-auto-crop 则按整页缩放）
+PdfLayoutTool.exe --convert --input in.pdf --output out.pdf --canvas-w 50 --canvas-h 30 --margin 1
 
 # 运行自检（验证核心逻辑）
 PdfLayoutTool.exe --selftest

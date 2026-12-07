@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QLabel,
     QLineEdit, QPushButton, QComboBox, QSpinBox, QDoubleSpinBox, QScrollArea,
     QListWidget, QListWidgetItem, QFileDialog, QColorDialog, QMessageBox,
-    QProgressDialog, QGroupBox, QFormLayout, QFrame, QApplication,
+    QProgressDialog, QGroupBox, QFormLayout, QFrame, QApplication, QCheckBox,
 )
 
 from .options import (
@@ -475,10 +475,25 @@ class MainWindow(QMainWindow):
         form.addRow("宽度", self.ed_w)
         form.addRow("高度", self.ed_h)
 
+        self.chk_crop = QCheckBox("自动裁掉空白（内容自适应）")
+        self.chk_crop.setChecked(True)
+        self.chk_crop.setToolTip(
+            "只保留页面中的实际内容再等比适配画布。适合内容位于大页面一角的标签类文件；\n"
+            "关闭则按整页等比缩放。")
+        form.addRow(self.chk_crop)
+
         self.cmb_preset.currentIndexChanged.connect(self._on_preset)
         self.ed_w.valueChanged.connect(lambda v: self._on_canvas_edited())
         self.ed_h.valueChanged.connect(lambda v: self._on_canvas_edited())
+        self.chk_crop.toggled.connect(self._on_crop_toggled)
         return g
+
+    def _on_crop_toggled(self, checked: bool):
+        if self._updating:
+            return
+        self._begin_change()
+        self.options.auto_crop = bool(checked)
+        self._schedule_preview()
 
     def _build_layout_group(self) -> QGroupBox:
         g = self._card("边距 · 对齐 · 旋转")
@@ -738,6 +753,7 @@ class MainWindow(QMainWindow):
         self.ed_h.setValue(o.canvas_height_mm)
         idx = self._find_preset_index(o.canvas_width_mm, o.canvas_height_mm)
         self.cmb_preset.setCurrentIndex(idx if idx >= 0 else self.cmb_preset.count() - 1)
+        self.chk_crop.setChecked(o.auto_crop)
         self.ed_margin.setValue(o.margin_mm)
         self.cmb_h.setCurrentIndex(H_ALIGN_OPTIONS.index(o.h_align))
         self.cmb_v.setCurrentIndex(V_ALIGN_OPTIONS.index(o.v_align))

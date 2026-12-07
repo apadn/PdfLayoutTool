@@ -64,6 +64,7 @@ class LayoutOptions:
     canvas_width_mm: float = 50.0
     canvas_height_mm: float = 30.0
     margin_mm: float = 0.0
+    auto_crop: bool = True          # 自动裁掉页面空白，只保留内容再等比适配
     h_align: str = "center"         # left / center / right
     v_align: str = "middle"        # top / middle / bottom
     rotate: int = 0                 # 0 / 90 / 180 / 270（内容旋转）
@@ -75,6 +76,7 @@ class LayoutOptions:
             canvas_width_mm=self.canvas_width_mm,
             canvas_height_mm=self.canvas_height_mm,
             margin_mm=self.margin_mm,
+            auto_crop=self.auto_crop,
             h_align=self.h_align,
             v_align=self.v_align,
             rotate=self.rotate,

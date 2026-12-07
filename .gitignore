@@ -2,6 +2,6 @@ __pycache__/
 *.py[cod]
 build/
 dist/
-*.egg-info/
+out/
 _test/*.png
 selftest_report.txt

@@ -93,6 +93,7 @@ def run_selftest() -> int:
             canvas_width_mm=60.0,
             canvas_height_mm=40.0,
             margin_mm=0.0,
+            auto_crop=False,
             texts=[TextItem(text="中国制造", font_name="china-s", fontsize=10, x_mm=5, y_mm=5)],
         )
         st = process_pdf(src_pdf, out_pdf, opts)
@@ -186,6 +187,28 @@ def run_selftest() -> int:
         )
         check("批量处理全部成功", br.success == 2 and br.failed == 0, f"ok={br.success} fail={br.failed}")
 
+        # 8.5) 自动裁掉空白：内容在大页面一角，应被裁出并等比居中到画布
+        corner_src = os.path.join(tmpdir, "corner.pdf")
+        _cd = pymupdf.open()
+        _cp = _cd.new_page(width=mm_to_pt(200), height=mm_to_pt(280))
+        _cp.draw_rect(pymupdf.Rect(20, 20, 160, 70), fill=(0.2, 0.2, 0.2))
+        _cp.insert_text((30, 60), "BARCODE", fontsize=16, fontname="helv")
+        _cd.save(corner_src, garbage=4, deflate=True)
+        _cd.close()
+        crop_out = os.path.join(tmpdir, "crop_out.pdf")
+        crop_opts = LayoutOptions(canvas_width_mm=50, canvas_height_mm=30, auto_crop=True)
+        st_crop = process_pdf(corner_src, crop_out, crop_opts)
+        ok_crop = False
+        if st_crop.ok:
+            _cd2 = pymupdf.open(crop_out)
+            _pg = _cd2[0]
+            ok_crop = (abs(pt_to_mm(_pg.rect.width) - 50) < 0.2
+                       and abs(pt_to_mm(_pg.rect.height) - 30) < 0.2
+                       and len(_pg.get_drawings()) > 0
+                       and "BARCODE" in _pg.get_text())
+            _cd2.close()
+        check("自动裁掉空白并居中适配", ok_crop, st_crop.error)
+
         # 9) 预览渲染
         prev = render_page_preview(src_pdf, opts, page_index=0, dpi=100)
         check("预览渲染非空", prev.width > 0 and prev.height > 0 and len(prev.samples) > 0,
@@ -264,6 +287,7 @@ def run_convert(args) -> int:
         canvas_width_mm=args.canvas_w,
         canvas_height_mm=args.canvas_h,
         margin_mm=args.margin,
+        auto_crop=args.auto_crop,
         h_align=args.h_align,
         v_align=args.v_align,
         rotate=args.rotate,
@@ -290,6 +314,8 @@ def main(argv=None) -> int:
     parser.add_argument("--canvas-w", type=float, default=60.0, help="画布宽 mm")
     parser.add_argument("--canvas-h", type=float, default=40.0, help="画布高 mm")
     parser.add_argument("--margin", type=float, default=0.0, help="边距 mm")
+    parser.add_argument("--no-auto-crop", dest="auto_crop", action="store_false",
+                        default=True, help="关闭自动裁掉空白（默认开启）")
     parser.add_argument("--h-align", default="center", choices=["left", "center", "right"])
     parser.add_argument("--v-align", default="middle", choices=["top", "middle", "bottom"])
     parser.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270])

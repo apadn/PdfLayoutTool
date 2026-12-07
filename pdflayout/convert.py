@@ -10,6 +10,7 @@ import math
 from dataclasses import dataclass
 from typing import List, Optional, Dict, Any, Tuple
 
+import numpy as np
 import pymupdf
 
 from .options import LayoutOptions, TextItem
@@ -86,6 +87,37 @@ def compute_content_rect(
         cy = margin + (ah - ch) / 2.0
 
     return pymupdf.Rect(cx, cy, cx + cw, cy + ch)
+
+
+def content_rect(page: "pymupdf.Page", dpi: int = 200, thresh: int = 240) -> pymupdf.Rect:
+    """扫描页面非白像素，返回内容真实包围盒（源页坐标系，pt）。
+
+    用于「自动裁掉空白」：把大页面角落里的内容裁出来，再等比适配画布。
+    找不到内容时回退为整页 Rect。
+    """
+    try:
+        rect = page.rect
+        pix = page.get_pixmap(dpi=dpi, alpha=False)
+        arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
+        mask = (arr < thresh).any(axis=2)
+        ys, xs = np.where(mask)
+        if len(xs) == 0:
+            return rect
+        s = 72.0 / dpi
+        x0, x1 = float(xs.min()), float(xs.max())
+        y0, y1 = float(ys.min()), float(ys.max())
+        # 映射到页面坐标（考虑页面可能带偏移，用 rect 左上角为基准）
+        bbox = pymupdf.Rect(
+            rect.x0 + x0 * s, rect.y0 + y0 * s,
+            rect.x0 + (x1 + 1) * s, rect.y0 + (y1 + 1) * s,
+        )
+        # 限制在页面范围内
+        bbox = bbox & rect
+        if bbox.is_empty or bbox.width <= 0 or bbox.height <= 0:
+            return rect
+        return bbox
+    except Exception:
+        return page.rect
 
 
 def _resolve_font(item: TextItem):
@@ -256,16 +288,21 @@ def process_pdf(
             if idx < 0 or idx >= src_doc.page_count:
                 continue
             src_page = src_doc[idx]
-            sw, sh = src_page.rect.width, src_page.rect.height
+            clip = None
+            if options.auto_crop:
+                clip = content_rect(src_page)
+                sw, sh = clip.width, clip.height
+            else:
+                sw, sh = src_page.rect.width, src_page.rect.height
             rect = compute_content_rect(
                 sw, sh, canvas_w, canvas_h, margin,
                 options.h_align, options.v_align,
             )
             new_page = out_doc.new_page(width=canvas_w, height=canvas_h)
-            # keep_proportion=True：保持原页比例，矢量无损嵌入
+            # keep_proportion=True：保持内容比例，矢量无损嵌入；clip 仅裁出内容范围
             new_page.show_pdf_page(
                 rect, src_doc, idx,
-                keep_proportion=True, overlay=True, rotate=options.rotate,
+                keep_proportion=True, overlay=True, rotate=options.rotate, clip=clip,
             )
             # 文字叠加（绝对画布坐标）
             for item in options.texts:
